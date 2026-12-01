@@ -4,6 +4,10 @@ Bản UI chính để giáo viên push vào `ngocly2005/Heathy_Team`, học sinh
 Backend tương ứng là repo riêng `ngocly2005/App_Heathy_BE`; cần source tích hợp
 và migration head `20261119_0016`. Xem [cấu hình](docs/SETUP.md) trước khi chạy.
 
+Rà soát 01/12: [lỗi tải lại/kết nối và mục tiêu calo theo cân nặng](docs/KIEM_TRA_TAI_LAI_VA_MUC_TIEU_20261201.md).
+Giảm cân tự tính TDEE − 500, giữ cân dùng TDEE, tăng cân TDEE + 300;
+vẫn có **Tùy chỉnh mục tiêu**. Pull cả FE/BE rồi build/cài APK mới.
+
 Lịch đầy đủ mới có **32 task FE/BE**: xem [đối chiếu tính năng và lịch dự kiến](docs/SPRINT_AUDIT_20261113.md)
 và [bảng lịch CSV](docs/SPRINT_SCHEDULE_20261113.csv). Mã S*-T* dưới là mã chia cũ;
 tài liệu mới đối chiếu theo mã S*-BL* do giáo viên cung cấp.

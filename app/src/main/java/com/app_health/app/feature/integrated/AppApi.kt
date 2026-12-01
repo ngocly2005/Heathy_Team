@@ -25,7 +25,7 @@ data class DashboardDto(val date: String, val calories_consumed: Double, val cal
     val macros: MacroDto, val food_logs: List<FoodLogDto>, val activity_logs: List<ActivityLogDto>)
 data class NutritionDto(val calorie_target: Double?, val effective_calorie_target: Double?,
     val protein_pct: Int, val carb_pct: Int, val fat_pct: Int, val target_weight_kg: Double?,
-    val protein_g: Double, val carb_g: Double, val fat_g: Double)
+    val protein_g: Double, val carb_g: Double, val fat_g: Double, val goal: String? = null)
 data class WaterSettingsDto(val target_ml: Int?, val serving_ml: Int, val effective_target_ml: Int)
 data class WaterAdjustmentDto(val date: String, val total_ml: Int)
 data class SavedItemDto(val food_id: Long?, val food_name: String, val grams: Double, val calories_per_100g: Double,

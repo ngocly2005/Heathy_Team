@@ -1,5 +1,23 @@
 # Kiểm chứng tích hợp
 
+## 2026-12-01 — Khôi phục kết nối và calo theo cân nặng mục tiêu
+
+- **104 JVM tests đạt**, `assembleDebug` và `lintDebug` thành công bằng JDK 21;
+  không có Error/Fatal. Giữ các cảnh báo lint/deprecation sẵn có của dự án.
+- MockWebServer kiểm tra DNS lỗi trước khi gửi rồi phục hồi: máy chủ chỉ nhận
+  đúng một lệnh nước. Mất phản hồi sau khi nhận POST/PUT/PATCH/DELETE không phát
+  lại; HTTP 401/403/422/500/503 không tự phát lại. Lỗi chưa gửi không khóa UI
+  trong trạng thái chờ đối chiếu. Các test chuyển màn/hủy/đổi ngày/tài khoản
+  và refresh-token cũ vẫn đạt. Nguồn dữ liệu chậm không chặn nguồn độc lập khác.
+- Kiểm tra TDEE 2.135 cho các mức 1.635/2.135/2.435 kcal, kể cả chênh 0,01 kg;
+  mục tiêu server cập nhật cả tổng Trang chủ và Nhật ký mà giữ số liệu ăn/tập/nước.
+  Xác nhận lưu dinh dưỡng phải khớp cả calo, macro và cân nặng đã gửi.
+- Backend tương ứng: 71 HTTP tests trên SQLite bộ nhớ, provider giả. Không
+  thêm migration, không upgrade DB thật. React Admin không đổi trong đợt này.
+- Không có thiết bị trong `adb devices`: chưa tái hiện/kiểm tra UI, OAuth hay
+  mạng của người dùng trên emulator/điện thoại. Kết quả test không có nghĩa mọi
+  lỗi mạng thực tế đã hết. Xem [nguyên nhân và cách cập nhật](KIEM_TRA_TAI_LAI_VA_MUC_TIEU_20261201.md).
+
 ## 2026-11-19 — Mã đặt lại và buổi tập đã ghi
 
 - Quên mật khẩu: một ô một dòng chỉ nhận tối đa 8 chữ số; email và mã được gửi

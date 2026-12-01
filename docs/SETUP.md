@@ -18,6 +18,11 @@ Không có nút tự đăng ký Admin. Xem [32 task và lịch](SPRINT_AUDIT_202
 
 ## Android kết nối BE
 
+Nếu gặp “Tải lại” hoặc lỗi kết nối ở đăng nhập, xem
+[kết quả rà soát và các bước kiểm tra](KIEM_TRA_TAI_LAI_VA_MUC_TIEU_20261201.md).
+URL backend được đóng vào APK khi build; sau khi đổi URL phải **Run** để cài
+bản mới. Không cần xóa dữ liệu hoặc tạo lại emulator cho đợt cập nhật này.
+
 Giữ `local.properties` riêng từng máy, không commit. Thêm và điền Web Client ID thật:
 
 ```properties

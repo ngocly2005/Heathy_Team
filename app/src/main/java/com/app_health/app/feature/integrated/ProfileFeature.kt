@@ -33,7 +33,7 @@ import java.time.ZoneOffset
 
 val activityChoices = listOf("sedentary" to "Ít vận động", "light" to "Vận động nhẹ",
     "moderate" to "Vận động vừa", "very_active" to "Vận động nhiều", "extra_active" to "Vận động rất nhiều")
-private val profileGoals = listOf("lose" to "Giảm cân", "maintain" to "Duy trì", "gain" to "Tăng cân")
+private val profileGoals = listOf("lose" to "Giảm cân", "maintain" to "Giữ cân", "gain" to "Tăng cân")
 private val activityDescriptions = listOf("Làm việc văn phòng, không tập thể dục", "Tập luyện nhẹ nhàng 1–3 ngày/tuần",
     "Tập luyện đều đặn 3–5 ngày/tuần", "Tập luyện cường độ cao 6–7 ngày/tuần", "Tập luyện rất nhiều hoặc công việc thể lực")
 
@@ -124,7 +124,11 @@ fun ProfileScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                         }
                     }
                 }
-                Choice("Mục tiêu", goal, profileGoals, enabled) { goal = it }
+                val targetWeight = state.nutrition?.target_weight_kg
+                if (targetWeight == null) Choice("Mục tiêu", goal, profileGoals, enabled) { goal = it }
+                else Text("Mục tiêu: ${nutritionGoalLabel(w?.let { nutritionGoal(it, targetWeight, goal) })}. " +
+                    "Tự xác định từ cân nặng mong muốn ${targetWeight.display()} kg; đổi tại Thiết lập mục tiêu.",
+                    color = FigmaMuted, style = MaterialTheme.typography.bodySmall)
                 if (valid) {
                     val age = Period.between(birthday, LocalDate.now()).years
                     val bmi = w!! / ((h!! / 100) * (h / 100))
@@ -142,7 +146,7 @@ fun ProfileScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                     val submittedWeight = w!!
                     val submittedSex = sex
                     val submittedActivity = activity
-                    val submittedGoal = goal
+                    val submittedGoal = w?.let { nutritionGoal(it, state.nutrition?.target_weight_kg, goal) } ?: goal
                     vm.write(success = { section = "home" }, reconcile = { ctx ->
                         val saved = vm.api.profile(ctx.owner)
                         val found = saved.birth_date == submittedBirth &&

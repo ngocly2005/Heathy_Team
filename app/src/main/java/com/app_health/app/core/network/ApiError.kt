@@ -6,6 +6,10 @@ import com.google.gson.stream.MalformedJsonException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 class ApiFailure(val statusCode: Int, message: String) : IOException(message)
 
@@ -40,6 +44,11 @@ fun Throwable.toUserMessage(): String = when (this) {
     is ApiFailure -> message ?: "Yêu cầu thất bại."
     is HttpException -> apiErrorMessage(code(), runCatching { response()?.errorBody()?.string() }.getOrNull())
     is JsonParseException, is MalformedJsonException -> "Dữ liệu máy chủ trả về chưa hợp lệ. Vui lòng thử tải lại."
+    is RequestNotSentIOException -> "Yêu cầu chưa được gửi tới máy chủ. ${cause?.toUserMessage() ?: "Kiểm tra kết nối rồi thử lại."}"
+    is UnknownHostException -> "Không tìm thấy địa chỉ máy chủ. Kiểm tra mạng và địa chỉ backend rồi thử lại."
+    is ConnectException -> "Không mở được kết nối tới máy chủ. Kiểm tra backend đã chạy, địa chỉ và cổng kết nối."
+    is SocketTimeoutException -> "Máy chủ phản hồi quá lâu. Kiểm tra mạng và thử lại sau."
+    is SSLException -> "Không thiết lập được kết nối bảo mật. Kiểm tra HTTPS và chứng chỉ của máy chủ."
     is IOException -> "Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ backend rồi thử lại."
     else -> "Không thể xử lý dữ liệu. Vui lòng thử lại."
 }

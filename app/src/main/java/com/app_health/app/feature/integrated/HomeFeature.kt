@@ -26,8 +26,6 @@ import kotlin.math.abs
 fun homeFeature() = AppFeature("home", "Trang chủ", load = { vm, ctx ->
     val dashboard = vm.api.dashboard(ctx.owner, ctx.date)
     vm.publish(ctx) { it.copy(dashboard = dashboard) }
-    val nutrition = vm.api.nutrition(ctx.owner)
-    vm.publish(ctx) { it.copy(nutrition = nutrition) }
 }) { vm, navigate -> HomeScreen(vm, navigate) }
 
 @Composable fun DateStrip(vm: AppViewModel) = WeekStrip(vm)

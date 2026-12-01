@@ -10,9 +10,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val container = AppContainer.get(application)
     val api = container.retrofit.create(AppApi::class.java)
     private val features = installedFeatures().associateBy { it.route }
-    private val data = AppDataController(viewModelScope,
+    private val data: AppDataController = AppDataController(viewModelScope,
         currentUserId = { container.sessionStore.snapshot()?.user?.id },
-        loadFeature = { route, ctx -> features.getValue(route).load(this, ctx) })
+        loadFeature = { route, ctx ->
+            if (route == "nutrition") {
+                val nutrition = api.nutrition(ctx.owner)
+                publish(ctx) { it.withNutrition(nutrition) }
+            } else features.getValue(route).load(this, ctx)
+        })
     val state = data.state
     val photoBytes get() = data.photoBytes
     val photoMime get() = data.photoMime

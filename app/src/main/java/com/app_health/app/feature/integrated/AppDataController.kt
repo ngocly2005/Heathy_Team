@@ -2,6 +2,7 @@ package com.app_health.app.feature.integrated
 
 import com.app_health.app.core.network.ApiFailure
 import com.app_health.app.core.network.SessionRequestTag
+import com.app_health.app.core.network.RequestNotSentIOException
 import com.app_health.app.core.network.toUserMessage
 import com.app_health.app.core.network.retryTransientRead
 import com.google.gson.JsonParseException
@@ -57,13 +58,13 @@ internal class AppDataController(
     var pendingChat: String? = null
 
     private fun dependencies(route: String): List<String> = when (route) {
-        "home" -> listOf("profile", "home", "water")
-        "profile" -> listOf("profile")
-        "macros" -> listOf("home")
-        "activity" -> listOf("profile", "home", "activity")
+        "home" -> listOf("profile", "home", "nutrition", "water")
+        "profile" -> listOf("profile", "nutrition")
+        "macros" -> listOf("profile", "home", "nutrition")
+        "activity" -> listOf("profile", "home", "nutrition", "activity")
         "water" -> listOf("home", "water")
         "meals" -> listOf("home", "meals")
-        "diary" -> listOf("diary", "water")
+        "diary" -> listOf("diary", "nutrition", "water")
         "chat" -> listOf("profile", "chat")
         // Search and calendar perform their own parameterized reads.
         "photo", "food", "calendar" -> emptyList()
@@ -72,7 +73,7 @@ internal class AppDataController(
 
     /** Only an origin-related GET may clear an ambiguous write without a custom verifier. */
     private fun defaultReconciliationReads(route: String): List<String> = when (route) {
-        "home", "macros" -> listOf("home")
+        "home", "macros" -> listOf("home", "nutrition")
         "profile" -> listOf("profile")
         "activity" -> listOf("activity")
         "water" -> listOf("home", "water")
@@ -228,24 +229,25 @@ internal class AppDataController(
                         if (attempt < 2) delay(700)
                     }
                 }
-                for (feature in plan) {
-                    ensureCurrent(ctx)
-                    if (feature !in loaded) {
+                // Independent reads start together. A slow companion must not delay all others.
+                val failures = coroutineScope {
+                    plan.filter { it !in loaded }.map { feature -> async {
                         try {
                             retryTransientRead(checkCurrent = { ensureCurrent(ctx) }) { loadFeature(feature, ctx) }
                             currentCoroutineContext().ensureActive()
                             ensureCurrent(ctx)
                             loaded.add(feature)
+                            null
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (failure: Exception) {
                             currentCoroutineContext().ensureActive()
                             ensureCurrent(ctx)
-                            if (firstFailure == null) firstFailure = failure
-                            // An optional companion read must not prevent the screen's own data.
+                            failure
                         }
-                    }
+                    } }.awaitAll()
                 }
+                if (firstFailure == null) firstFailure = failures.firstOrNull { it != null }
                 ensureCurrent(ctx)
                 val reconciled = !reconciling || if (verifier != null) verified else
                     requiredReads.isNotEmpty() && requiredReads.all { it in loaded }
@@ -309,7 +311,7 @@ internal class AppDataController(
                 throw cancelled
             } catch (error: Exception) {
                 currentCoroutineContext().ensureActive()
-                unknown = !saved && ((error is IOException && error !is ApiFailure) || error is JsonParseException ||
+                unknown = !saved && ((error is IOException && error !is ApiFailure && error !is RequestNotSentIOException) || error is JsonParseException ||
                     (error is HttpException && error.code() >= 500))
                 if (valid(ctx) && unknown) {
                     loaded.clear()

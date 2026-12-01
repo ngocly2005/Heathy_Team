@@ -1,6 +1,7 @@
 package com.app_health.app.feature.integrated
 
 import com.app_health.app.core.network.ApiFailure
+import com.app_health.app.core.network.RequestNotSentIOException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -10,6 +11,40 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppDataControllerTest {
+    @Test fun definitelyUnsentWaterWriteDoesNotLockTheAppInUncertainState() = runTest {
+        val backend = Backend(this)
+        val data = backend.data
+        data.enter("water")
+        advanceUntilIdle()
+        var writes = 0
+        data.write { writes++; throw RequestNotSentIOException(IOException("Backend offline")) }
+        advanceUntilIdle()
+        assertEquals(1, writes)
+        assertFalse(data.state.value.uncertain)
+        assertFalse(data.state.value.canDismissUncertain)
+        assertTrue(data.state.value.error!!.contains("chưa được gửi"))
+        data.write { writes++ }
+        advanceUntilIdle()
+        assertEquals(2, writes)
+        assertNull(data.state.value.error)
+    }
+
+    @Test fun slowProfileReadDoesNotDelayDashboardOrWaterReads() = runTest {
+        val backend = Backend(this)
+        backend.onRead = { route, ctx ->
+            if (route == "profile") delay(5000)
+            backend.respond(route, ctx)
+        }
+        backend.data.enter("home")
+        runCurrent()
+        assertNotNull(backend.data.state.value.dashboard)
+        assertNotNull(backend.data.state.value.water)
+        assertTrue(backend.data.state.value.loading)
+        advanceUntilIdle()
+        assertFalse(backend.data.state.value.loading)
+        assertNull(backend.data.state.value.error)
+    }
+
     private class Backend(scope: CoroutineScope) {
         var user: Long? = 1
         var calories = 0.0
@@ -44,7 +79,7 @@ class AppDataControllerTest {
         val data = backend.data
         data.enter("home")
         advanceUntilIdle()
-        assertEquals(listOf("profile", "home", "water"), backend.calls.map { it.first })
+        assertEquals(listOf("profile", "home", "nutrition", "water"), backend.calls.map { it.first })
         backend.onRead = { route, ctx ->
             if (route == "meals") throw IOException("Disconnected")
             backend.respond(route, ctx)
@@ -399,7 +434,7 @@ class AppDataControllerTest {
         val backend = Backend(this)
         backend.data.enter("diary")
         advanceUntilIdle()
-        assertEquals(listOf("diary", "water"), backend.calls.map { it.first })
+        assertEquals(listOf("diary", "nutrition", "water"), backend.calls.map { it.first })
         assertEquals(2500, backend.data.state.value.water!!.effective_target_ml)
     }
 }

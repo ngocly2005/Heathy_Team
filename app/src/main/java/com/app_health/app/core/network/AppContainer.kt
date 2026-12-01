@@ -31,9 +31,13 @@ class AppContainer private constructor(context: Context) {
         .writeTimeout(30, TimeUnit.SECONDS)
         // A timed out POST may already have reached the server. Let the user reload first.
         .retryOnConnectionFailure(false)
+        .addInterceptor(UnsentRequestRecoveryInterceptor { method, path, failure ->
+            if (BuildConfig.DEBUG) Log.w("HealthWrite", "$method $path: $failure")
+        })
         .addInterceptor(ReadRecoveryInterceptor { method, path, failure ->
             if (BuildConfig.DEBUG) Log.w("HealthRead", "$method $path: $failure")
         })
+        .addNetworkInterceptor(RequestDeliveryMarker())
         .followRedirects(false)
         .followSslRedirects(false)
         .build()

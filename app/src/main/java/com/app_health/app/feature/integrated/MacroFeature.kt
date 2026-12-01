@@ -42,6 +42,7 @@ private fun MacroRing(parts: List<Double>, modifier: Modifier = Modifier) {
 @Composable
 fun NutritionGoalSummary(target: NutritionDto, enabled: Boolean, onEdit: (() -> Unit)? = null) {
     FigmaCard {
+        target.goal?.let { Text("Mục tiêu: ${nutritionGoalLabel(it)}", color = FigmaInk, fontWeight = FontWeight.SemiBold) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(Modifier.size(94.dp), contentAlignment = Alignment.Center) {
@@ -113,13 +114,17 @@ fun MacroOverview(state: AppState) {
 fun MacroScreen(vm: AppViewModel, navigate: (String) -> Unit = {}) {
     val state by vm.state.collectAsState()
     val target = state.nutrition
-    var calories by rememberSaveable(target?.calorie_target) { mutableStateOf(target?.calorie_target?.display() ?: "") }
+    var calories by rememberSaveable(target?.calorie_target) { mutableStateOf(target?.calorie_target?.let(::uiEditNumber) ?: "") }
     var protein by rememberSaveable(target?.protein_pct) { mutableStateOf((target?.protein_pct ?:25).toString()) }
     var carbs by rememberSaveable(target?.carb_pct) { mutableStateOf((target?.carb_pct ?:50).toString()) }
     var fat by rememberSaveable(target?.fat_pct) { mutableStateOf((target?.fat_pct ?:25).toString()) }
-    var weight by rememberSaveable(target?.target_weight_kg) { mutableStateOf(target?.target_weight_kg?.display() ?: "") }
+    var weight by rememberSaveable(target?.target_weight_kg) { mutableStateOf(target?.target_weight_kg?.let(::uiEditNumber) ?: "") }
+    var customizing by rememberSaveable { mutableStateOf(false) }
     val p = protein.toIntOrNull(); val c = carbs.toIntOrNull(); val f = fat.toIntOrNull()
     val cal = inputNumber(calories); val w = inputNumber(weight)
+    val goal = state.profile?.let { nutritionGoal(it.weight_kg, w, it.goal) }
+    val automaticCalories = automaticGoalCalories(state.profile, w)
+    val effectiveCalories = cal ?: automaticCalories
     val valid = p != null && c != null && f != null && p in 0..100 && c in 0..100 && f in 0..100 && p+c+f ==100 &&
         (calories.isBlank() || cal != null && cal in 500.0..10000.0) && (weight.isBlank() || w != null && w>20 && w<=400)
     val enabled = !state.busy && !state.loading && !state.uncertain
@@ -142,26 +147,60 @@ fun MacroScreen(vm: AppViewModel, navigate: (String) -> Unit = {}) {
             TextButton(enabled = !state.busy, onClick = { navigate("profile") }) { Text("Chỉnh sửa hồ sơ thể chất") }
         }
         FigmaTitle("2. Cân nặng mong muốn")
-        NumberInput("Cân nặng mục tiêu (kg, không bắt buộc)",weight,enabled){weight=it}
+        NumberInput("Cân nặng mục tiêu (kg, không bắt buộc)",weight,enabled){
+            weight=it
+            // A new weight goal starts with the requested automatic calorie adjustment.
+            calories=""
+        }
         HealthWarningPanel(weightGoalWarnings(w, state.profile))
         FigmaTitle("3. Calo mục tiêu hàng ngày")
-        NumberInput("Calo/ngày (để trống dùng TDEE)",calories,enabled){calories=it}
-        Text("Để trống để dùng mục tiêu được tính từ hồ sơ đã lưu.", color = FigmaMuted, style = MaterialTheme.typography.bodySmall)
-        HealthWarningPanel(calorieGoalWarnings(cal, state.profile))
-        FigmaTitle("4. Mục tiêu dinh dưỡng & đa lượng")
         FigmaCard {
-            NumberInput("Chất đạm (%)",protein,enabled){protein=it}
-            NumberInput("Đường bột (%)",carbs,enabled){carbs=it}
-            NumberInput("Chất béo (%)",fat,enabled){fat=it}
-            Text(if (p != null && c != null && f != null) "Tổng hiện tại ${p+c+f}% (phải bằng 100%)." else "Nhập đủ ba tỷ lệ; tổng phải bằng 100%.",
-                color = if (p != null && c != null && f != null && p+c+f != 100) Color(0xFF9A6300) else FigmaMuted,
-                style = MaterialTheme.typography.bodySmall)
+            Text("Mục tiêu: ${goal?.let(::nutritionGoalLabel) ?: "Chưa đủ hồ sơ"}", color = FigmaInk, fontWeight = FontWeight.Bold)
+            Text(effectiveCalories?.let { "${it.uiNumber(0)} kcal/ngày" } ?: "Cập nhật hồ sơ để tự tính calo.", color = FigmaInk)
+            Text(when {
+                cal != null -> "Đang dùng mức calo tùy chỉnh."
+                goal == "lose" -> "Tự động: TDEE − 500 kcal/ngày."
+                goal == "gain" -> "Tự động: TDEE + 300 kcal/ngày."
+                else -> "Tự động: giữ cân bằng TDEE."
+            }, color = FigmaMuted, style = MaterialTheme.typography.bodySmall)
+        }
+        HealthWarningPanel(calorieGoalWarnings(effectiveCalories, state.profile))
+        FigmaTitle("4. Mục tiêu dinh dưỡng & đa lượng")
+        if (p != null && c != null && f != null && p in 0..100 && c in 0..100 && f in 0..100 && p+c+f==100 && effectiveCalories != null) NutritionGoalSummary(
+            NutritionDto(cal, effectiveCalories, p, c, f, w, effectiveCalories*p/400,
+                effectiveCalories*c/400, effectiveCalories*f/900, goal), enabled)
+        OutlinedButton(onClick={customizing=!customizing}, enabled=enabled, modifier=Modifier.fillMaxWidth()) {
+            Text(if(customizing) "Ẩn tùy chỉnh" else "Tùy chỉnh mục tiêu")
+        }
+        if (customizing) {
+            NumberInput("Calo/ngày (để trống tính theo mục tiêu)",calories,enabled){calories=it}
+            TextButton(enabled=enabled,onClick={calories=""}) { Text("Dùng calo tự động") }
+            FigmaCard {
+                NumberInput("Chất đạm (%)",protein,enabled){protein=it}
+                NumberInput("Đường bột (%)",carbs,enabled){carbs=it}
+                NumberInput("Chất béo (%)",fat,enabled){fat=it}
+                Text(if (p != null && c != null && f != null) "Tổng hiện tại ${p+c+f}% (phải bằng 100%)." else "Nhập đủ ba tỷ lệ; tổng phải bằng 100%.",
+                    color = if (p != null && c != null && f != null && p+c+f != 100) Color(0xFF9A6300) else FigmaMuted,
+                    style = MaterialTheme.typography.bodySmall)
+            }
         }
         HealthWarningPanel(macroGoalWarnings(p, c, f, state.profile?.age))
         if (state.profile == null) HealthWarningPanel(listOf("Hãy cập nhật hồ sơ thể chất để so sánh cân nặng và calo mục tiêu với chỉ số cá nhân của bạn."))
-        Button(enabled=enabled && valid,onClick={ vm.write {ctx ->
-            vm.api.saveNutrition(ctx.owner,mapOf("calorie_target" to cal,"protein_pct" to p,"carb_pct" to c,"fat_pct" to f,"target_weight_kg" to w))
-        } },modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=RoundedCornerShape(28.dp)) { Text("Lưu mục tiêu", fontWeight = FontWeight.Bold) }
+        Button(enabled=enabled && valid,onClick={
+            val submittedCal=cal; val submittedWeight=w
+            val submittedP=p!!; val submittedC=c!!; val submittedF=f!!
+            val payload=mapOf("calorie_target" to submittedCal,"protein_pct" to submittedP,
+                "carb_pct" to submittedC,"fat_pct" to submittedF,"target_weight_kg" to submittedWeight)
+            vm.write(reconcile={ctx ->
+                val saved=vm.api.nutrition(ctx.owner)
+                val found=saved.matchesGoal(submittedCal,submittedP,submittedC,submittedF,submittedWeight)
+                if(found)vm.publish(ctx){it.withNutrition(saved)}
+                found
+            }) {ctx ->
+                val saved=vm.api.saveNutrition(ctx.owner,payload)
+                vm.publish(ctx){it.withNutrition(saved)}
+            }
+        },modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=RoundedCornerShape(28.dp)) { Text("Lưu mục tiêu", fontWeight = FontWeight.Bold) }
         target?.let { FigmaTitle("Mục tiêu đã lưu"); NutritionGoalSummary(it, enabled) }
         DateStrip(vm)
         MacroOverview(state)
