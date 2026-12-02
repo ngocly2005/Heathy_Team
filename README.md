@@ -1,5 +1,12 @@
 # AppHealth: Android và React Admin
 
+## Railway demo — chuẩn bị 02/12/2026
+
+[Hướng dẫn build/ký APK và deploy Admin web trên máy học sinh](docs/RAILWAY_ANDROID_ADMIN_SETUP.md).
+Branch `codex/railway-demo-setup`; máy nguồn chưa deploy hoặc ký APK phân phối.
+Admin web có Dockerfile Nginx production; cấu hình VITE được kiểm tra lúc build.
+Release Android kiểm tra API HTTPS thật trước build; debug local giữ tương thích.
+
 Bản UI chính để giáo viên push vào `ngocly2005/Heathy_Team`, học sinh pull về.
 Backend tương ứng là repo riêng `ngocly2005/App_Heathy_BE`; cần source tích hợp
 và migration head `20261119_0016`. Xem [cấu hình](docs/SETUP.md) trước khi chạy.

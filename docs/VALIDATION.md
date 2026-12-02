@@ -1,5 +1,24 @@
 # Kiểm chứng tích hợp
 
+## 2026-12-02 — Chuẩn bị APK và Admin web dùng Railway
+
+- **104 JVM tests đạt**, debug APK và lintDebug thành công bằng JDK 21/SDK 36;
+  output kiểm tra ngoài OneDrive. Không cài APK hoặc mở emulator/thiết bị.
+- Release guard được chạy: URL mẫu bị từ chối đúng lý do; HTTPS origin tổng hợp
+  đúng định dạng được chấp nhận mà không gọi mạng; dry-run assembleRelease có
+  validateReleaseApiUrl trong dependency graph. **Chưa ký/build APK release thật**.
+- **14 web tests đạt**, TypeScript và Vite production build thành công. Cảnh báo
+  bundle lớn còn như trước. Không mở web server; chưa chạy Nginx/Linux container
+  vì Docker không có trên máy nguồn.
+- Thêm Docker multi-stage/Nginx, kiểm tra VITE API origin trong build deployment;
+  HashRouter được đối chiếu từ React Admin. Không đổi auth/provider/API nghiệp vụ.
+- Android tăng read timeout từ 30 lên 45 giây để có dư so với timeout Groq 30 giây;
+  giữ nguyên retry, auth, hợp đồng và tính toán mục tiêu dinh dưỡng.
+- Kiểm tra cú pháp 17 khối lệnh PowerShell trong ba hướng dẫn BE/FE và script
+  prerequisite, local links và file/secret scan. Chưa xác nhận các lệnh Railway live.
+- Chưa deploy Railway/web, nhập key thật, gửi email, gọi AI hoặc Google thật.
+  Xem RAILWAY_ANDROID_ADMIN_SETUP.md và checklist BE để nghiệm thu trên máy học sinh.
+
 ## 2026-12-01 — Khôi phục kết nối và calo theo cân nặng mục tiêu
 
 - **104 JVM tests đạt**, `assembleDebug` và `lintDebug` thành công bằng JDK 21;

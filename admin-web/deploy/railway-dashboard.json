@@ -1,0 +1,16 @@
+{
+  "purpose": "Manual Dashboard reference; Railway does not load this file. VITE values are public build arguments.",
+  "repository": "ngocly2005/Heathy_Team",
+  "branch": "codex/railway-demo-setup",
+  "rootDirectory": "/admin-web",
+  "builder": "DOCKERFILE",
+  "dockerfilePath": "Dockerfile",
+  "startCommand": null,
+  "preDeployCommand": null,
+  "healthcheckPath": "/healthz",
+  "healthcheckTimeoutSeconds": 60,
+  "restartPolicyType": "ON_FAILURE",
+  "restartPolicyMaxRetries": 3,
+  "numReplicas": 1,
+  "volume": null
+}

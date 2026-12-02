@@ -27,7 +27,8 @@ class AppContainer private constructor(context: Context) {
 
     private val rawClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        // Backend Groq timeout is 30s; leave time for validation and DB work.
+        .readTimeout(45, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         // A timed out POST may already have reached the server. Let the user reload first.
         .retryOnConnectionFailure(false)

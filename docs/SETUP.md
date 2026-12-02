@@ -1,5 +1,8 @@
 # Cấu hình giáo viên và học sinh
 
+Triển khai cloud theo branch chuẩn bị: [Railway, APK có ký và Admin web](RAILWAY_ANDROID_ADMIN_SETUP.md).
+Máy nguồn chỉ chuẩn bị code; các bước Railway/credential/thiết bị thật làm trên máy học sinh.
+
 ## Cập nhật 13/11: email/mật khẩu và 32 task
 
 Pull cả FE và BE; cài requirements BE có Argon2 và tự chạy migration head

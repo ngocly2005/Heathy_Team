@@ -21,3 +21,9 @@ admin-web/dist/
 .env.local
 *.log
 .kotlin/
+*.jks
+*.keystore
+*.p12
+**/signing.properties
+**/.env.*
+!**/.env.example

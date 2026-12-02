@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+!scripts/
+!scripts/validate-deploy-env.mjs
+!nginx/
+!nginx/default.conf.template

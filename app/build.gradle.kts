@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.net.URI
 
 plugins {
     id("com.android.application")
@@ -16,6 +17,31 @@ fun healthSetting(name: String, fallback: String): String =
     providers.gradleProperty(name).orNull ?: healthLocalProperties.getProperty(name, fallback)
 fun quotedBuildValue(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+val releaseApiUrl = healthSetting("HEALTH_API_RELEASE_BASE_URL", "https://api.example.invalid/")
+val releaseSigningNames = listOf("HEALTH_RELEASE_STORE_FILE", "HEALTH_RELEASE_STORE_PASSWORD",
+    "HEALTH_RELEASE_KEY_ALIAS", "HEALTH_RELEASE_KEY_PASSWORD")
+val releaseSigning = releaseSigningNames.associateWith { providers.environmentVariable(it).orNull }
+val validateReleaseApiUrl = tasks.register("validateReleaseApiUrl") {
+    doLast {
+        val uri = runCatching { URI(releaseApiUrl) }.getOrNull()
+        val host = uri?.host?.lowercase()?.trimEnd('.')
+        require(uri != null && uri.scheme == "https" && !host.isNullOrBlank() &&
+            !host.endsWith(".invalid") && !host.endsWith(".localhost") &&
+            host !in listOf("localhost", "127.0.0.1", "[::1]", "::1") &&
+            (uri.port == -1 || uri.port in 1..65535) &&
+            uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null && uri.rawPath == "/") {
+            "Set HEALTH_API_RELEASE_BASE_URL to the real HTTPS backend origin ending with /, without api/v1"
+        }
+        if (releaseSigning.values.any { it != null }) {
+            require(releaseSigning.values.all { !it.isNullOrBlank() }) { "Set all four HEALTH_RELEASE signing environment variables" }
+            require(file(releaseSigning.getValue("HEALTH_RELEASE_STORE_FILE")!!).isFile) { "Release keystore file is missing" }
+        }
+    }
+}
+tasks.configureEach {
+    if (name == "preReleaseBuild") dependsOn(validateReleaseApiUrl)
+}
 
 android {
     namespace = "com.app_health.app"
@@ -35,6 +61,17 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        if (releaseSigning.values.all { !it.isNullOrBlank() }) {
+            create("studentRelease") {
+                storeFile = file(releaseSigning.getValue("HEALTH_RELEASE_STORE_FILE")!!)
+                storePassword = releaseSigning["HEALTH_RELEASE_STORE_PASSWORD"]
+                keyAlias = releaseSigning["HEALTH_RELEASE_KEY_ALIAS"]
+                keyPassword = releaseSigning["HEALTH_RELEASE_KEY_PASSWORD"]
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "HEALTH_API_BASE_URL", quotedBuildValue(
@@ -42,9 +79,8 @@ android {
             ))
         }
         release {
-            val releaseApiUrl = healthSetting("HEALTH_API_RELEASE_BASE_URL", "https://api.example.invalid/")
-            require(releaseApiUrl.startsWith("https://")) { "Release API must use HTTPS" }
             buildConfigField("String", "HEALTH_API_BASE_URL", quotedBuildValue(releaseApiUrl))
+            signingConfig = signingConfigs.findByName("studentRelease")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
