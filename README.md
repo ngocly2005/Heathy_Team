@@ -1,5 +1,7 @@
 # AppHealth: Android và React Admin
 
+[Cập nhật APK 0.1.1 và kiểm tra 5 lỗi deploy — 07/12/2026](docs/RAILWAY_FIXES_20261207.md).
+
 ## Railway demo — chuẩn bị 02/12/2026
 
 [Hướng dẫn build/ký APK và deploy Admin web trên máy học sinh](docs/RAILWAY_ANDROID_ADMIN_SETUP.md).
@@ -23,7 +25,7 @@ tài liệu mới đối chiếu theo mã S*-BL* do giáo viên cung cấp.
 Bảo mật tài khoản**, thêm/đổi mật khẩu hoặc liên kết Google cùng email để dùng
 chung user ID, quyền và dữ liệu. Mật khẩu không lưu trên thiết bị.
 Ở màn đăng nhập, **Quên mật khẩu?** gửi mã 8 chữ số qua email cho tài khoản có
-mật khẩu; backend cần cấu hình SMTP và chạy migration mới.
+mật khẩu; backend cần cấu hình email (SMTP local hoặc Resend HTTPS trên Railway).
 
 Học sinh xem [hướng dẫn vào UI theo từng task](docs/HUONG_DAN_VAO_UI_THEO_TASK.md),
 gồm cách mở/đăng nhập React Admin (task 5/11/16) và chat AI (task 12).

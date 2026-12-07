@@ -1,9 +1,7 @@
 package com.app_health.app.feature.auth
 
 import android.content.Context
-import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
-import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -102,10 +100,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (cancelled: CancellationException) {
                 mutableUiState.value = AuthUiState()
                 throw cancelled
-            } catch (_: GetCredentialCancellationException) {
-                mutableUiState.value = AuthUiState(account = previousAccount)
-            } catch (_: GetCredentialException) {
-                mutableUiState.value = AuthUiState(account = previousAccount, error = "Không liên kết được Google. Kiểm tra tài khoản và cấu hình Google.")
+            } catch (error: GetCredentialException) {
+                mutableUiState.value = AuthUiState(account = previousAccount, error = googleCredentialErrorMessage(error))
             } catch (error: Exception) {
                 mutableUiState.value = AuthUiState(account = previousAccount, error = errorMessage(error))
             }
@@ -150,14 +146,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             } catch (cancelled: CancellationException) {
                 mutableUiState.value = AuthUiState()
                 throw cancelled
-            } catch (_: GetCredentialCancellationException) {
-                mutableUiState.value = AuthUiState()
-            } catch (_: NoCredentialException) {
-                mutableUiState.value = AuthUiState(error = "Chưa có tài khoản Google khả dụng. Kiểm tra tài khoản và Google Play services trên thiết bị.")
-            } catch (_: GetCredentialException) {
-                mutableUiState.value = AuthUiState(error = "Không thể đăng nhập Google. Kiểm tra Web Client ID, Android OAuth Client và SHA-1.")
             } catch (error: Exception) {
-                mutableUiState.value = AuthUiState(error = error.toUserMessage())
+                mutableUiState.value = AuthUiState(error = googleCredentialErrorMessage(error))
             }
         }
     }

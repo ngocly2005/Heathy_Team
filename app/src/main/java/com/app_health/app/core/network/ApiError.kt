@@ -27,7 +27,17 @@ fun apiErrorMessage(statusCode: Int, errorBody: String?): String {
             else -> null
         }
     }.getOrNull()
-    return detail?.takeIf { it.isNotBlank() } ?: when (statusCode) {
+    val localized = when (detail) {
+        "Configure GOOGLE_WEB_CLIENT_ID first" -> "Máy chủ chưa cấu hình đăng nhập Google. Vui lòng liên hệ quản trị viên."
+        "Invalid Google ID token" -> "Máy chủ không chấp nhận thông tin Google. Cần kiểm tra Web Client ID của APK và server có trùng nhau không."
+        "Google sign-in unavailable" -> "Máy chủ chưa xác minh được tài khoản với Google. Vui lòng thử lại sau."
+        "Email already registered; sign in with your password, then link Google in Account security" ->
+            "Email này đã có tài khoản mật khẩu. Hãy đăng nhập bằng mật khẩu, rồi liên kết Google trong bảo mật tài khoản."
+        "Password reset email is not configured" -> "Máy chủ chưa cấu hình gửi email đặt lại mật khẩu. Vui lòng liên hệ quản trị viên."
+        "Create a health profile first" -> "Bạn cần hoàn tất hồ sơ thể chất trước khi sử dụng tính năng này."
+        else -> detail
+    }
+    return localized?.takeIf { it.isNotBlank() } ?: when (statusCode) {
         401 -> "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại."
         403 -> "Bạn không có quyền thực hiện thao tác này."
         404 -> "Không tìm thấy dữ liệu."

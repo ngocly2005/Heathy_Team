@@ -125,7 +125,7 @@ fun ChatScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     message.question?.let { MessageBubble(it, true) }
                     message.response?.let { AssistantMealBubble(it) }
-                        ?: Text("Chưa có câu trả lời hợp lệ${message.error_code?.let { " (HTTP $it)" } ?: ""}.",
+                        ?: Text(aiFailureMessage(message.error_code, message.error_message),
                             color = MaterialTheme.colorScheme.error)
                 }
             }

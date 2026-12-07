@@ -212,7 +212,7 @@ fun PhotoScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                     val latest = vm.api.latestPhoto(ctx.owner, ctx.date, requestId)
                     if (latest == null || latest.request_id != requestId) false else {
                         val analysis = latest.analysis ?: PhotoDto(emptyList(),
-                            "AI chưa phân tích được ảnh. Bạn có thể thử lại.", "Chưa có món nào được lưu vào nhật ký.")
+                            aiFailureMessage(latest.error_code, latest.error_message), "Chưa có món nào được lưu vào nhật ký.")
                         vm.publish(ctx) { it.copy(photo = analysis, photoConfirmed = false,
                             photoRevision = it.photoRevision + 1,
                             photoDrafts = analysis.items.map { item -> PhotoDraft(item.name,

@@ -1,5 +1,23 @@
 # Kiểm chứng tích hợp
 
+## 2026-12-07 — Google và kết quả AI trên APK 0.1.1
+
+- **108 JVM tests đạt**; `assembleDebug` thành công bằng JDK 21/SDK 36, output
+  kiểm tra ngoài OneDrive. Test dùng MockWebServer/JSON tổng hợp; không đăng nhập
+  Google, gọi AI, gửi email, cài APK hoặc sử dụng DB/key thật trên máy nguồn.
+- `lintDebug` thành công: không có Error/Fatal; báo cáo còn 98 Warning và 2 Hint.
+  Không thực hiện đợt dọn lint ngoài phạm vi năm lỗi được yêu cầu.
+- 4 tests mới kiểm tra Google cancellation có phản hồi an toàn, hướng dẫn liên
+  kết tài khoản mật khẩu; chat/photo giữ lỗi server qua Gson và tương thích lịch
+  sử cũ chỉ có mã HTTP. Không đưa chi tiết SDK/token vào thông báo.
+- `HealthGoogle` ghi giai đoạn và loại lỗi/status, không ghi ID token/email/body.
+  Chữ ký APK release và Web Client ID vẫn phải cấu hình thật trên Google Cloud.
+- Version **0.1.1**, versionCode **2** để phân biệt APK đã cập nhật. URL và Web ID
+  lấy từ cấu hình build của máy học sinh, ký bằng keystore release đã có.
+- Backend tương ứng có 120 tests đạt, tách lỗi Groq và prompt chat tiếng Việt.
+  Chưa xác nhận các flow với tài khoản/provider thật trên điện thoại học sinh;
+  xem `RAILWAY_FIXES_20261207.md` và runbook BE để nghiệm thu.
+
 ## 2026-12-02 — Chuẩn bị APK và Admin web dùng Railway
 
 - **104 JVM tests đạt**, debug APK và lintDebug thành công bằng JDK 21/SDK 36;

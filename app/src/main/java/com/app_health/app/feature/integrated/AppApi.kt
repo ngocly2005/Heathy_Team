@@ -39,12 +39,12 @@ data class CalendarDto(val date: String, val status: String, val has_diary: Bool
 data class ChatAnswerDto(val answer: String, val suggestions: List<String>, val disclaimer: String,
     val follow_up_questions: List<String>? = null)
 data class ChatHistoryDto(val id: Long, val question: String?, val response: ChatAnswerDto?, val status: String,
-    val error_code: Int?, val created_at: String)
+    val error_code: Int?, val created_at: String, val error_message: String? = null)
 data class PhotoItemDto(val name: String, val estimated_grams: Double, val calories_kcal: Double,
     val protein_g: Double, val carb_g: Double, val fat_g: Double, val confidence: Double)
 data class PhotoDto(val items: List<PhotoItemDto>, val notes: String, val disclaimer: String)
 data class PhotoHistoryDto(val id: Long, val status: String, val analysis: PhotoDto?, val error_code: Int?,
-    val request_id: String? = null)
+    val request_id: String? = null, val error_message: String? = null)
 data class PhotoDraft(val name: String, val grams: String, val calories: String, val protein: String,
     val carbs: String, val fat: String, val confidence: Double)
 

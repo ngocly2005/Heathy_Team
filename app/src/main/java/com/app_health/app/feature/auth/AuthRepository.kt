@@ -1,6 +1,7 @@
 package com.app_health.app.feature.auth
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 
 class AuthRepository internal constructor(
     private val context: Context,
@@ -95,7 +97,20 @@ class AuthRepository internal constructor(
 
     suspend fun signInWithGoogle(activityContext: Context) = operations.withLock {
         // Google ID token is sent once to /auth/google and is never persisted or logged.
-        acceptSession(rawApi.google(GoogleLoginRequest(googleToken(activityContext))))
+        var stage = "account_picker"
+        try {
+            val token = googleToken(activityContext)
+            stage = "backend_exchange"
+            val session = rawApi.google(GoogleLoginRequest(token))
+            stage = "load_identity"
+            acceptSession(session)
+            Log.i("HealthGoogle", "sign_in_completed version=${BuildConfig.VERSION_NAME}")
+        } catch (error: Exception) {
+            // Do not log exception messages, credentials, response bodies or account emails.
+            val status = when (error) { is HttpException -> error.code(); is ApiFailure -> error.statusCode; else -> null }
+            Log.w("HealthGoogle", "stage=$stage error_type=${error.javaClass.simpleName} http_status=$status")
+            throw error
+        }
     }
 
     suspend fun signInEmail(email: String, password: String) = operations.withLock {
