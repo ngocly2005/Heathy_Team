@@ -13,7 +13,8 @@ data class FoodDto(val id: Long, val name: String, val calories_per_100g: Double
     val is_custom: Boolean = false, val has_image: Boolean = false)
 data class FoodLogDto(val id: Long, val food_id: Long?, val log_date: String, val meal_type: String,
     val meal_time: String?, val grams: Double, val food_name: String, val calories_kcal: Double,
-    val protein_g: Double, val carb_g: Double, val fat_g: Double)
+    val protein_g: Double, val carb_g: Double, val fat_g: Double,
+    val custom_food_id: Long? = null)
 data class ActivityDto(val id: Long, val name: String, val met: Double)
 data class ActivityLogDto(val id: Long, val log_date: String, val activity_name: String,
     val duration_minutes: Int, val calories_burned: Double, val met_snapshot: Double)
@@ -66,6 +67,7 @@ interface AppApi {
     @DELETE("api/v1/custom-foods/{id}/image") suspend fun deleteCustomFoodImage(@Tag owner: SessionRequestTag, @Path("id") id: Long)
     @GET("api/v1/foods/{id}/image") suspend fun catalogFoodImage(@Tag owner: SessionRequestTag, @Path("id") id: Long): ResponseBody
     @GET("api/v1/custom-foods/{id}/image") suspend fun customFoodImage(@Tag owner: SessionRequestTag, @Path("id") id: Long): ResponseBody
+    @GET("api/v1/food-logs/{id}/image") suspend fun foodLogImage(@Tag owner: SessionRequestTag, @Path("id") id: Long): ResponseBody
     @POST("api/v1/food-logs") suspend fun addFood(@Tag owner: SessionRequestTag, @Body value: Map<String, @JvmSuppressWildcards Any?>): FoodLogDto
     @PUT("api/v1/food-logs/{id}") suspend fun editFood(@Tag owner: SessionRequestTag, @Path("id") id: Long, @Body value: Map<String, @JvmSuppressWildcards Any?>): FoodLogDto
     @DELETE("api/v1/food-logs/{id}") suspend fun deleteFood(@Tag owner: SessionRequestTag, @Path("id") id: Long)

@@ -1,5 +1,7 @@
 # AppHealth: Android và React Admin
 
+[Sửa ảnh món trong nhật ký và cập nhật APK 0.1.2 — 08/12/2026](docs/DIARY_FOOD_IMAGES_20261208.md).
+
 [Cập nhật APK 0.1.1 và kiểm tra 5 lỗi deploy — 07/12/2026](docs/RAILWAY_FIXES_20261207.md).
 
 ## Railway demo — chuẩn bị 02/12/2026
@@ -11,7 +13,7 @@ Release Android kiểm tra API HTTPS thật trước build; debug local giữ t�
 
 Bản UI chính để giáo viên push vào `ngocly2005/Heathy_Team`, học sinh pull về.
 Backend tương ứng là repo riêng `ngocly2005/App_Heathy_BE`; cần source tích hợp
-và migration head `20261119_0016`. Xem [cấu hình](docs/SETUP.md) trước khi chạy.
+và migration head `20261208_0017`. Xem [cấu hình](docs/SETUP.md) trước khi chạy.
 
 Rà soát 01/12: [lỗi tải lại/kết nối và mục tiêu calo theo cân nặng](docs/KIEM_TRA_TAI_LAI_VA_MUC_TIEU_20261201.md).
 Giảm cân tự tính TDEE − 500, giữ cân dùng TDEE, tăng cân TDEE + 300;

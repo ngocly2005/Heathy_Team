@@ -86,7 +86,7 @@ fun HomeScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                     Spacer(Modifier.height(12.dp)); Text("Chưa có dữ liệu", color = FigmaMuted)
                 } else day.food_logs.sortedByDescending { it.id }.take(3).forEach { food ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Restaurant, null, tint = FigmaGreen)
+                        FoodLogPhoto(vm, food, Modifier.size(42.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(food.food_name, color = FigmaInk, fontWeight = FontWeight.SemiBold)

@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -405,36 +402,6 @@ private fun CustomFoodEditor(food: FoodDto?, enabled: Boolean, onDismiss: () -> 
                 "protein_per_100g" to converted[1], "carb_per_100g" to converted[2],
                 "fat_per_100g" to converted[3]))
         }) { Text("Lưu") } }, dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } })
-}
-
-@Composable
-fun FoodPhoto(vm: AppViewModel, food: FoodDto, modifier: Modifier = Modifier.size(58.dp)) {
-    val imageRevision = vm.state.collectAsState().value.readRevision
-    val bitmap by produceState<Bitmap?>(null, food.id, food.is_custom, food.has_image, imageRevision) {
-        if (!food.has_image) return@produceState
-        val ctx = vm.context()
-        try {
-            value = withContext(Dispatchers.IO) {
-                val body = if (food.is_custom) vm.api.customFoodImage(ctx.owner, food.id)
-                    else vm.api.catalogFoodImage(ctx.owner, food.id)
-                body.use { response ->
-                    val bytes = response.bytes()
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                    var sample = 1
-                    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 256) sample *= 2
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
-                        BitmapFactory.Options().apply { inSampleSize = sample })
-                }
-            }
-        } catch (e: CancellationException) { throw e
-        } catch (_: Exception) { /* Fall back to the icon if a photo is unavailable. */ }
-    }
-    Box(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFFF0F5F2)), contentAlignment = Alignment.Center) {
-        val current = bitmap
-        if (current != null) Image(current.asImageBitmap(), food.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(Icons.Default.Restaurant, null, tint = Mint, modifier = Modifier.size(28.dp))
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

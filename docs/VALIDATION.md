@@ -1,5 +1,24 @@
 # Kiểm chứng tích hợp
 
+## 2026-12-08 — Ảnh món trong nhật ký, APK 0.1.2
+
+- **112 JVM tests đạt**; `assembleDebug` và `lintDebug` thành công bằng JDK 21/
+  SDK 36, output kiểm tra nằm ngoài OneDrive. Lint còn 98 Warning và 2 Hint,
+  không có Error/Fatal. Không đổi thư viện, Google ID, API URL hoặc key.
+- 4 tests mới kiểm tra Gson đọc nhật ký catalog cũ và món cá nhân mới; không
+  chọn ảnh qua tên, không nhầm catalog/personal cùng ID. MockWebServer kiểm tra
+  đường dẫn ảnh theo log, session owner tag và giới hạn 3 ảnh đồng thời dùng
+  chung giữa các màn.
+- Nhật ký và món gần đây ở Trang chủ dùng bộ tải ảnh chung với danh sách món;
+  state ảnh làm mới ngay khi nguồn/tài khoản/ngày thay đổi, bỏ kết quả đến muộn.
+  Không có ảnh hoặc ảnh không đọc được thì giữ icon dự phòng.
+- Backend tương ứng có **133 tests đạt**, thêm API ảnh theo chủ log và revision
+  `20261208_0017` giữ ID món cá nhân. Cần migration/deploy BE trước APK mới.
+- Version **0.1.2**, versionCode **3**. Build kiểm tra dùng URL HTTPS tổng hợp,
+  không gọi Railway, không ký APK release phân phối hoặc cài thiết bị thật.
+  Chưa nghiệm thu UI/ảnh trên điện thoại học sinh; xem
+  [hướng dẫn cập nhật](DIARY_FOOD_IMAGES_20261208.md).
+
 ## 2026-12-07 — Google và kết quả AI trên APK 0.1.1
 
 - **108 JVM tests đạt**; `assembleDebug` thành công bằng JDK 21/SDK 36, output

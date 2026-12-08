@@ -85,9 +85,7 @@ fun DiaryScreen(vm: AppViewModel, navigate: (String) -> Unit) {
                     foods.forEach { food ->
                         FigmaCard {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Surface(color = Color(0xFFE9F8F3), shape = RoundedCornerShape(12.dp)) {
-                                    Icon(Icons.Default.RamenDining, null, Modifier.padding(12.dp).size(24.dp), tint = Color(0xFFE6A24A))
-                                }
+                                FoodLogPhoto(vm, food, Modifier.size(48.dp))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(food.food_name, color = FigmaInk, fontWeight = FontWeight.Bold)
                                     Text("${food.grams.uiNumber()} g • ${food.calories_kcal.uiNumber()} kcal", color = FigmaMuted, style = MaterialTheme.typography.bodySmall)
